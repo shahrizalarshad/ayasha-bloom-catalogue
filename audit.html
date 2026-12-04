@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard Audit — Ayasha Blooms Catalogue</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #FBF7F4;
+      --card: #FFFFFF;
+      --border: #E6D8D0;
+      --foreground: #2D181E;
+      --muted-foreground: #745860;
+      --primary: #7B2341;
+      --success: #1F7A4D;
+      --warning: #B45309;
+      --error: #B91C1C;
+    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[var(--border)]">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">
+          <span class="w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+          Audit Katalog &amp; Pengalaman Pembeli
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1 tracking-tight">Ayasha Blooms Catalogue</h1>
+        <p class="text-sm text-[var(--muted-foreground)] mt-1">
+          Analisis daripada maklum balas WhatsApp, semakan kod <code class="text-xs px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">index.html</code>, dan simulasi pembeli pelbagai umur.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="https://ayasha-bloom-catalogue.pages.dev/" target="_blank" rel="noopener"
+           class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">
+          Buka Katalog Live ↗
+        </a>
+        <button id="reset-btn" type="button"
+           class="text-xs font-medium px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Reset Checklist
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Produk Disemak</div>
+        <div class="text-2xl font-bold mt-1">7 Item</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">5 Bouquet · 2 Flower Box</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Saiz Fail Semasa</div>
+        <div class="text-2xl font-bold mt-1 text-[var(--warning)]">1.29 MB</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">8 imej base64 dalam HTML</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Isu Kritikal</div>
+        <div class="text-2xl font-bold mt-1 text-[var(--error)]">5 Isu</div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">Gambar AI, nama, warna &amp; flow</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4">
+        <div class="text-xs text-[var(--muted-foreground)]">Progres Tindakan</div>
+        <div class="text-2xl font-bold mt-1 text-[var(--success)]" id="kpi-progress">0 / 10</div>
+        <div class="w-full h-1.5 bg-[var(--background)] rounded-full mt-2 overflow-hidden">
+          <div id="kpi-bar" class="h-full bg-[var(--success)] transition-all duration-300" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex gap-2 overflow-x-auto whitespace-nowrap pb-1 border-b border-[var(--border)]" role="tablist">
+      <button class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-[var(--primary)] text-[var(--foreground)]" data-tab="audit">
+        1. Audit Produk &amp; Isu
+      </button>
+      <button class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="personas">
+        2. Senario Pembeli (Umur)
+      </button>
+      <button class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="checklist">
+        3. Pelan Tindakan
+      </button>
+      <button class="tab-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-t-lg border-b-2 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)]" data-tab="tools">
+        4. Tool Percuma Share Public
+      </button>
+    </nav>
+
+    <!-- TAB 1: AUDIT PRODUK -->
+    <section id="tab-audit" class="tab-panel space-y-5">
+      <!-- Top Findings -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-[var(--error)]/15 text-[var(--error)]">Jangkaan Pembeli</span>
+          <h3 class="text-sm font-semibold">Gambar Terlalu "AI" &amp; Ada Elemen Edit</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Rama-rama biru CGI pada 3 produk, kad nama <em>"Happy Birthday Tiaki"</em> pada Wild Flower, dan plushie konvo tanpa label add-on berisiko buat pembeli salah sangka.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-[var(--warning)]/15 text-[var(--warning)]">Kejelasan Produk</span>
+          <h3 class="text-sm font-semibold">Tiada Label "Brick Flowers"</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Katalog tak menyebut bahawa ini ialah <strong>bunga blok (gaya LEGO)</strong> yang tahan selamanya. Pembeli berusia mudah tersalah anggap ia bunga segar atau tiruan biasa.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+          <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)]">Aliran Tempahan</span>
+          <h3 class="text-sm font-semibold">IG DM Manual &amp; Warna Bebas</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Butang order hanya buka profil IG. Mesej auto-fill <code class="text-xs">msg</code> dah wujud dalam kod tapi tak digunakan, dan tiada senarai warna wrapping tetap.
+          </p>
+        </div>
+      </div>
+
+      <!-- Product Table -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-semibold">Semakan Setiap Item Katalog</h2>
+          <select id="severity-filter" class="text-xs px-2.5 py-1.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <option value="all">Semua Keutamaan</option>
+            <option value="Tinggi">Keutamaan Tinggi</option>
+            <option value="Sederhana">Keutamaan Sederhana</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-3 px-4 font-medium">Nama Semasa</th>
+                <th class="py-3 px-4 font-medium">Cadangan Nama</th>
+                <th class="py-3 px-4 font-medium">Harga</th>
+                <th class="py-3 px-4 font-medium">Isu Dikesan</th>
+                <th class="py-3 px-4 font-medium">Keutamaan</th>
+              </tr>
+            </thead>
+            <tbody id="product-tbody" class="divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SENARIO PEMBELI -->
+    <section id="tab-personas" class="tab-panel hidden space-y-4">
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Simulasi bagaimana pelanggan dari 4 kumpulan umur berbeza membaca katalog sekarang dan di mana mereka biasanya sangkut atau keliru.
+      </p>
+      <div id="personas-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: PELAN TINDAKAN -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">A. Input Dari Ayasha (Bisnes)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]" id="count-ayasha">0/4</span>
+          </div>
+          <div id="list-ayasha" class="space-y-2"></div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">B. Kemas Kini Website (Kod &amp; UX)</h2>
+            <span class="text-xs text-[var(--muted-foreground)]" id="count-dev">0/6</span>
+          </div>
+          <div id="list-dev" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TOOL PERCUMA -->
+    <section id="tab-tools" class="tab-panel hidden space-y-4">
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Cadangan tool <strong>100% percuma</strong> yang boleh terus di-share melalui link awam kepada rakan kongsi, team, atau umum.
+      </p>
+      <div id="tools-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      { cur:"Flower Bouquet", next:"Peony Bouquet", price:"RM 100", issue:"Nama terlalu umum; gambar studio gaya AI.", prio:"Tinggi" },
+      { cur:"Wild Flower Bouquet", next:"Sunflower / Wildflower Bouquet", price:"RM 100", issue:"Ada kad 'Happy Birthday Tiaki' dalam gambar; pertimbang nama ikut bunga utama.", prio:"Tinggi" },
+      { cur:"Pink Bouquet", next:"Orchid Bouquet", price:"RM 100", issue:"Nama ikut warna, bukan bunga (Orchid); teks Thumbelina masih rujuk 'Pink'.", prio:"Tinggi" },
+      { cur:"Thumbelina Bouquet", next:"Thumbelina Bouquet (Kekal)", price:"RM 249", issue:"Gambar ada rama-rama CGI + plushie konvo putih tanpa label add-on; rujuk nama lama.", prio:"Tinggi" },
+      { cur:"Rose Bouquet", next:"Rose Bouquet (Kekal)", price:"RM 100", issue:"Gambar tunjuk teddy bear besar + rama-rama CGI (teddy bear ialah add-on berasingan).", prio:"Sederhana" },
+      { cur:"Wild Flower Box", next:"Wild Flower Box (Semak)", price:"RM 119", issue:"Gambar ada rama-rama CGI & buku prop AI.", prio:"Sederhana" },
+      { cur:"Petite Flower Box", next:"Petite Flower Box (Kekal)", price:"RM 119", issue:"Diguna dua kali (Hero & Item 07); tiada anggaran dimensi kotak.", prio:"Sederhana" }
+    ];
+
+    const PERSONAS = [
+      {
+        age:"17 – 23 Tahun", title:"Remaja & Pelajar Universiti", tag:"Bajet RM 100 · Konvo / Bestie",
+        think:"\"Yang RM 100 ni besar mana bila pegang gambar konvo? Boleh tukar warna kertas selain hot-pink ke?\"",
+        pain:"Tiada ukuran saiz (cm), malas nak taip panjang untuk DM IG, dan risau kos Lalamove mahal.",
+        fix:"Letak anggaran saiz (~35 cm), senarai warna wrapping tetap, dan butang salin templat DM / WhatsApp."
+      },
+      {
+        age:"24 – 35 Tahun", title:"Dewasa Muda & Pekerja", tag:"Anniversary / Surprise Pejabat",
+        think:"\"Cantik, tapi kalau nak lusa boleh rush order tak? Bunga ni ada paper bag ke masa hantar Lalamove?\"",
+        pain:"Baru perasan '7 days pre-order' di bawah; tak pasti polisi bayaran penuh vs deposit.",
+        fix:"Tambah FAQ 4 baris (rush order, packaging Lalamove, wish card percuma, polisi deposit)."
+      },
+      {
+        age:"45 – 65 Tahun", title:"Ibu Bapa & Golongan Berusia", tag:"Hadiah Konvo Anak / Keluarga",
+        think:"\"Ni bunga segar ke bunga plastik? Pakcik tak ada Instagram, nak WhatsApp terus je.\"",
+        pain:"Risiko salah faham paling tinggi (tak tahu ia bunga blok LEGO); butang WhatsApp tersorok di footer.",
+        fix:"Letak label jelas 'Bunga Blok / Everlasting Brick Flowers (Tak Layu)' & butang WhatsApp di setiap produk."
+      },
+      {
+        age:"25 – 45 Tahun", title:"Pembeli Berkumpulan / Korporat", tag:"Kongsi Beli RM 249 · Bos / Cikgu",
+        think:"\"RM 249 Thumbelina ni dapat sekali patung konvo putih dalam gambar tu ke?\"",
+        pain:"Plushie ada dalam gambar tapi tiada penjelasan sama ada termasuk harga atau add-on.",
+        fix:"Label jelas pada gambar: 'Plushie / Teddy bear ialah add-on berasingan' + senarai harga add-on."
+      }
+    ];
+
+    const TASKS = {
+      ayasha: [
+        { id:"a1", text:"Ambil gambar sebenar yang lebih natural (tanpa rama-rama CGI / kad nama orang)" },
+        { id:"a2", text:"Survey warna kertas wrapping & ribbon yang betul-betul ada stok di kedai" },
+        { id:"a3", text:"Sediakan gambar & harga tetap untuk add-on Gerbera Thumbelina (Pink) & Teddy Bear" },
+        { id:"a4", text:"Sahkan nama baru setiap bouquet (Peony, Orchid, dll.) & lokasi tepat pickup Bangi/Putrajaya" }
+      ],
+      dev: [
+        { id:"d1", text:"Tukar nama produk & kemas kini rujukan pada Thumbelina Bouquet" },
+        { id:"d2", text:"Tambah label jelas 'Everlasting Brick Flowers (Tak Layu)' + anggaran saiz (cm)" },
+        { id:"d3", text:"Bina seksyen pilihan warna Wrapping & Ribbon (swatch tetap) + seksyen Add-Ons" },
+        { id:"d4", text:"Aktifkan butang WhatsApp pre-filled message & salin templat IG DM pada setiap item" },
+        { id:"d5", text:"Tambah blok FAQ ringkas (rush order, wish card, packaging Lalamove, bayaran)" },
+        { id:"d6", text:"Asingkan gambar base64 ke folder images/ & buang kod SVG lama yang tak dipakai" }
+      ]
+    };
+
+    const TOOLS = [
+      {
+        name:"Cloudflare Pages (Sudah Aktif)", badge:"Disyorkan · Paling Laju",
+        desc:"Projek ini memang sudah dihoskan di Cloudflare Pages. Tambah sahaja fail HTML dashboard ini ke repo GitHub untuk dapat URL kekal seperti /audit.html.",
+        pros:"Percuma tanpa had bandwidth, terus sync dengan GitHub, tiada iklan."
+      },
+      {
+        name:"Netlify Drop (app.netlify.com/drop)", badge:"Paling Mudah · 10 Saat",
+        desc:"Drag-and-drop fail HTML terus ke pelayar tanpa perlu setup Git atau CLI. Terus dapat link awam untuk dikongsi.",
+        pros:"Sesuai untuk share draf segera dengan Ayasha atau rakan."
+      },
+      {
+        name:"GitHub Pages / Vercel", badge:"Percuma · Repo Statik",
+        desc:"Aktifkan Pages pada repo sedia ada atau import ke Vercel untuk link percuma dengan HTTPS automatik.",
+        pros:"Stabil, percuma untuk kegunaan peribadi/projek kecil."
+      },
+      {
+        name:"Notion (Publish to Web)", badge:"Tanpa Kod · Kolaboratif",
+        desc:"Jika mahu Ayasha sendiri boleh tanda checklist, tambah harga, dan muat naik gambar dari telefon tanpa sentuh kod.",
+        pros:"Mesra telefon, mudah edit bersama sebelum kemas kini website."
+      }
+    ];
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("border-[var(--primary)]", "text-[var(--foreground)]");
+          b.classList.add("border-transparent", "text-[var(--muted-foreground)]");
+        });
+        btn.classList.add("border-[var(--primary)]", "text-[var(--foreground)]");
+        btn.classList.remove("border-transparent", "text-[var(--muted-foreground)]");
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    // Render Products
+    function renderProducts(filter = "all") {
+      const tbody = document.getElementById("product-tbody");
+      const rows = PRODUCTS.filter(p => filter === "all" || p.prio === filter);
+      tbody.innerHTML = rows.map(p => {
+        const badge = p.prio === "Tinggi"
+          ? "bg-[var(--error)]/15 text-[var(--error)]"
+          : "bg-[var(--warning)]/15 text-[var(--warning)]";
+        return `<tr class="hover:bg-[var(--background)]/50">
+          <td class="py-3 px-4 font-medium">${p.cur}</td>
+          <td class="py-3 px-4 text-[var(--primary)] font-medium">${p.next}</td>
+          <td class="py-3 px-4 whitespace-nowrap font-mono">${p.price}</td>
+          <td class="py-3 px-4 text-[var(--muted-foreground)]">${p.issue}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-medium ${badge}">${p.prio}</span></td>
+        </tr>`;
+      }).join("");
+    }
+    document.getElementById("severity-filter").addEventListener("change", e => renderProducts(e.target.value));
+    renderProducts();
+
+    // Render Personas
+    document.getElementById("personas-grid").innerHTML = PERSONAS.map(p => `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-xs font-semibold text-[var(--primary)]">${p.age}</span>
+            <h3 class="text-base font-bold">${p.title}</h3>
+          </div>
+          <span class="text-xs px-2 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]">${p.tag}</span>
+        </div>
+        <div class="text-xs italic bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">${p.think}</div>
+        <div class="text-xs space-y-1.5">
+          <div><strong class="text-[var(--error)]">Masalah:</strong> <span class="text-[var(--muted-foreground)]">${p.pain}</span></div>
+          <div><strong class="text-[var(--success)]">Solusi:</strong> <span class="text-[var(--muted-foreground)]">${p.fix}</span></div>
+        </div>
+      </div>
+    `).join("");
+
+    // Render Checklist with localStorage
+    const STORE_KEY = "ayasha_audit_checks_v1";
+    let checked = {};
+    try { checked = JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch {}
+
+    function renderChecklist() {
+      const renderGroup = (key, elId, countId) => {
+        const list = TASKS[key];
+        const done = list.filter(t => checked[t.id]).length;
+        document.getElementById(countId).textContent = `${done}/${list.length}`;
+        document.getElementById(elId).innerHTML = list.map(t => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] cursor-pointer hover:border-[var(--primary)] transition">
+            <input type="checkbox" data-id="${t.id}" ${checked[t.id] ? "checked" : ""} class="mt-0.5 accent-[var(--primary)]" />
+            <span class="text-xs leading-relaxed ${checked[t.id] ? "line-through text-[var(--muted-foreground)]" : ""}">${t.text}</span>
+          </label>
+        `).join("");
+      };
+      renderGroup("ayasha", "list-ayasha", "count-ayasha");
+      renderGroup("dev", "list-dev", "count-dev");
+
+      const total = TASKS.ayasha.length + TASKS.dev.length;
+      const allDone = [...TASKS.ayasha, ...TASKS.dev].filter(t => checked[t.id]).length;
+      document.getElementById("kpi-progress").textContent = `${allDone} / ${total}`;
+      document.getElementById("kpi-bar").style.width = `${Math.round((allDone / total) * 100)}%`;
+
+      document.querySelectorAll('#tab-checklist input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener("change", () => {
+          checked[cb.dataset.id] = cb.checked;
+          try { localStorage.setItem(STORE_KEY, JSON.stringify(checked)); } catch {}
+          renderChecklist();
+        });
+      });
+    }
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      checked = {};
+      try { localStorage.removeItem(STORE_KEY); } catch {}
+      renderChecklist();
+    });
+    renderChecklist();
+
+    // Render Tools
+    document.getElementById("tools-grid").innerHTML = TOOLS.map(t => `
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold">${t.name}</h3>
+          <span class="text-xs px-2 py-0.5 rounded bg-[var(--primary)]/15 text-[var(--primary)] font-medium">${t.badge}</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t.desc}</p>
+        <div class="text-xs pt-1 border-t border-[var(--border)]">
+          <strong>Kelebihan:</strong> <span class="text-[var(--muted-foreground)]">${t.pros}</span>
+        </div>
+      </div>
+    `).join("");
+  </script>
+</body>
+</html>
